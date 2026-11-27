@@ -1,0 +1,376 @@
+
+\documentclass{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+
+\newcommand{\cp}{\xrightarrow{p}}
+\newcommand{\cdist}{\xrightarrow{d}}
+\newcommand{\cas}{\xrightarrow{\mathrm{a.s.}}}
+
+\title{Asymptotic Statistics}
+\author{Yue Tu}
+\date{October 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+These are my notes on asymptotic statistics.
+
+\section{Types of Convergence}
+
+The convergence of random variables involves two concepts:
+random variables and convergence.
+
+A random variable, by definition, is a mapping from the outcomes
+of a random experiment to real numbers (or vectors):
+\[
+X:\Omega\to\mathbb{R}^k.
+\]
+The distribution of a random variable describes its probabilistic
+behavior. When a probability density function (PDF) exists, the
+distribution is characterized by its PDF. More generally, we can
+use probability measures, which also cover discrete and singular
+distributions. Similarly, the joint distribution characterizes
+the probabilistic relationships among multiple random variables.
+
+Convergence is originally defined for a sequence of numbers
+$\{x_n\}$. For example, $x_n\to x$ as $n\to\infty$ means
+\[
+\forall\epsilon>0,\quad
+\exists N(\epsilon)\in\mathbb{N},\quad
+\forall n\ge N(\epsilon),\quad
+|x_n-x|<\epsilon.
+\]
+
+When we combine these two concepts, we consider a sequence of
+random variables $\{X_n\}$ and ask in what sense it converges
+to another random variable $X$.
+
+The crucial difference is that $X_n$ is not a deterministic
+number, such as $x_n=2^{-n}$, but a function of the random
+outcome $\omega$.
+
+From the perspective of the distributions of $X_n$, we may ask:
+
+\begin{enumerate}
+    \item Does the distribution of $X_n$ converge to a single
+    Dirac delta distribution $\delta_c$, corresponding to
+    a constant $c$? This is equivalent to convergence in
+    probability to $c$.
+
+    \item Does the distribution of $X_n$ converge to another
+    fixed probability distribution? This is convergence
+    in distribution.
+\end{enumerate}
+
+Alternatively, if we fix an outcome $\omega\in\Omega$, then
+$\{X_n(\omega)\}$ becomes an ordinary numerical sequence.
+We may ask:
+
+\begin{enumerate}
+    \setcounter{enumi}{2}
+    \item For almost every outcome $\omega$, does
+    $X_n(\omega)$ converge to $X(\omega)$?
+    This is almost sure convergence.
+\end{enumerate}
+
+Note that convergence in probability to a general random
+variable $X$ is more subtle than the first question above.
+It depends on the joint behavior of $X_n$ and $X$, not
+merely on their individual distributions.
+
+\subsection{Definitions}
+
+\begin{definition}[Convergence in Probability]
+We say $X_n$ converges in probability to $X$, denoted by
+$X_n\cp X$, if
+\[
+\forall\epsilon>0,\qquad
+\lim_{n\to\infty}
+\mathbb{P}(\|X_n-X\|\ge\epsilon)=0.
+\]
+\end{definition}
+
+\begin{definition}[Convergence in Distribution]
+We say $X_n$ converges in distribution to $X$, denoted by
+$X_n\cdist X$, if
+\[
+\lim_{n\to\infty}\mathbb{E}[f(X_n)]
+=\mathbb{E}[f(X)]
+\]
+for every bounded continuous function $f$.
+
+Equivalently, it suffices to consider bounded
+$1$-Lipschitz functions satisfying
+\[
+|f(x)-f(y)|\le\|x-y\|.
+\]
+
+For real-valued random variables, an equivalent definition is
+\[
+F_{X_n}(t)\to F_X(t)
+\]
+at every continuity point $t$ of $F_X$.
+\end{definition}
+
+\begin{definition}[Almost Sure Convergence]
+We say $X_n$ converges almost surely to $X$, denoted by
+$X_n\cas X$, if
+\[
+\mathbb{P}\left(
+\left\{\omega:
+\lim_{n\to\infty}X_n(\omega)=X(\omega)
+\right\}
+\right)=1.
+\]
+
+Equivalently, for almost every $\omega$, we have
+\[
+\forall\epsilon>0,\quad
+\exists N(\epsilon,\omega),\quad
+\forall n\ge N(\epsilon,\omega),\quad
+\|X_n(\omega)-X(\omega)\|<\epsilon.
+\]
+\end{definition}
+
+These three types of convergence satisfy
+\[
+\boxed{
+X_n\cas X
+\quad\Longrightarrow\quad
+X_n\cp X
+\quad\Longrightarrow\quad
+X_n\cdist X.
+}
+\]
+In general, the reverse implications do not hold.
+
+The first implication follows from the dominated convergence
+theorem applied to
+$\mathbf{1}_{\{\|X_n-X\|\ge\epsilon\}}$.
+
+For the second implication, let $f$ be bounded and
+$1$-Lipschitz, with $|f|\le M$. Then, for any
+$\epsilon>0$,
+\begin{align*}
+|\mathbb{E}[f(X_n)]-\mathbb{E}[f(X)]|
+&\le \mathbb{E}|f(X_n)-f(X)|\\
+&\le \epsilon
+ +2M\mathbb{P}(\|X_n-X\|>\epsilon).
+\end{align*}
+Taking $n\to\infty$ and then $\epsilon\to0$
+proves convergence in distribution.
+
+\subsection{Functions of Random Variables}
+
+The three types of convergence above concern a single
+sequence of random variables. Next, we are interested in
+functions of random variables and the joint behavior of
+multiple sequences.
+
+Two important results are the continuous mapping theorem
+and Slutsky's theorem.
+
+\begin{theorem}[Continuous Mapping Theorem]
+Let $g:\mathbb{R}^k\to\mathbb{R}^m$ be continuous.
+If
+\[
+X_n\cdist X,
+\]
+then
+\[
+g(X_n)\cdist g(X).
+\]
+
+The same conclusion holds for convergence in probability
+and almost sure convergence, with the corresponding
+modes of convergence.
+\end{theorem}
+
+\begin{theorem}[Slutsky's Theorem]
+The following statements hold.
+
+\begin{enumerate}
+    \item If $c$ is a constant, then
+    \[
+    X_n\cdist c
+    \iff
+    X_n\cp c.
+    \]
+
+    \item If $X_n\cdist X$ and
+    \[
+    d(X_n,Y_n)\cp 0,
+    \]
+    then
+    \[
+    Y_n\cdist X.
+    \]
+
+    \item If $X_n\cdist X$ and $Y_n\cp c$,
+    where $c$ is constant, then
+    \[
+    \begin{pmatrix}
+    X_n\\Y_n
+    \end{pmatrix}
+    \cdist
+    \begin{pmatrix}
+    X\\c
+    \end{pmatrix}.
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+
+\textbf{(1)}
+The implication
+$X_n\cp c\Rightarrow X_n\cdist c$
+follows from the general relationship between
+convergence in probability and convergence in distribution.
+
+For the converse, suppose $X_n\cdist c$.
+Let
+\[
+f(x)=\min\{1,\|x-c\|\}.
+\]
+Notice that $f$ is bounded and $1$-Lipschitz.
+
+For any $\epsilon>0$,
+\begin{align*}
+\mathbb{P}(\|X_n-c\|\ge\epsilon)
+&=\mathbb{E}
+\left[\mathbf{1}_{\{\|X_n-c\|\ge\epsilon\}}\right]\\
+&\le \frac{\mathbb{E}[f(X_n)]}
+{\min\{1,\epsilon\}}\\
+&\longrightarrow
+\frac{\mathbb{E}[f(c)]}
+{\min\{1,\epsilon\}}
+=0.
+\end{align*}
+Hence $X_n\cp c$.
+
+\medskip
+\textbf{(2)}
+Let $f$ be any bounded $1$-Lipschitz function
+with $|f|\le M$.
+
+Since $f$ is $1$-Lipschitz,
+\[
+|f(Y_n)-f(X_n)|
+\le d(X_n,Y_n).
+\]
+Also, by boundedness,
+\[
+|f(Y_n)-f(X_n)|\le 2M.
+\]
+
+Therefore, for any $\epsilon>0$,
+\begin{align*}
+|\mathbb{E}[f(Y_n)]-\mathbb{E}[f(X_n)]|
+&\le\mathbb{E}|f(Y_n)-f(X_n)|\\
+&\le \epsilon
++2M\mathbb{P}(d(X_n,Y_n)>\epsilon).
+\end{align*}
+
+Since $d(X_n,Y_n)\cp0$, we have
+\[
+\limsup_{n\to\infty}
+|\mathbb{E}[f(Y_n)]-\mathbb{E}[f(X_n)]|
+\le\epsilon.
+\]
+As $\epsilon>0$ is arbitrary,
+\[
+\mathbb{E}[f(Y_n)]-\mathbb{E}[f(X_n)]
+\to0.
+\]
+
+Together with $X_n\cdist X$, this implies
+\[
+\mathbb{E}[f(Y_n)]\to\mathbb{E}[f(X)].
+\]
+Hence $Y_n\cdist X$.
+
+\medskip
+\textbf{(3)}
+By the continuous mapping theorem,
+\[
+X_n\cdist X
+\quad\Longrightarrow\quad
+\begin{pmatrix}
+X_n\\c
+\end{pmatrix}
+\cdist
+\begin{pmatrix}
+X\\c
+\end{pmatrix}.
+\]
+
+On the other hand,
+\begin{align*}
+d\left(
+\begin{pmatrix}X_n\\Y_n\end{pmatrix},
+\begin{pmatrix}X_n\\c\end{pmatrix}
+\right)
+&=\|Y_n-c\|\\
+&\cp0,
+\end{align*}
+where we use the Euclidean distance.
+
+Therefore, applying part (2) gives
+\[
+\begin{pmatrix}
+X_n\\Y_n
+\end{pmatrix}
+\cdist
+\begin{pmatrix}
+X\\c
+\end{pmatrix}.
+\]
+
+\end{proof}
+
+\subsection{Consequences of Slutsky's Theorem}
+
+As a consequence of Slutsky's theorem (3) and the
+continuous mapping theorem, if
+\[
+X_n\cdist X,\qquad Y_n\cp c,
+\]
+where $c$ is constant, then for any continuous function
+$g$,
+\[
+\boxed{
+g(X_n,Y_n)\cdist g(X,c).
+}
+\]
+
+Some concrete examples are:
+
+\begin{enumerate}
+    \item \textbf{Addition:}
+    \[
+    X_n+Y_n\cdist X+c.
+    \]
+
+    \item \textbf{Multiplication:}
+    \[
+    X_nY_n\cdist cX.
+    \]
+
+    \item \textbf{Division:} If $c\ne0$,
+    \[
+    \frac{X_n}{Y_n}\cdist\frac{X}{c},
+    \]
+    with the ratio defined arbitrarily when $Y_n=0$.
+\end{enumerate}
+
+\end{document}
