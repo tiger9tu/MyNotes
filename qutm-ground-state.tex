@@ -1,0 +1,83 @@
+\documentclass{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{geometry}
+
+\newtheorem{definition}{Definition}
+
+
+\geometry{margin=1in}
+
+\title{Quantum Ground State Methods}
+\author{Yue Tu}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+The quantum ground state problem includes ground state energy estimation (GEE) and ground state preparation (GSP).
+
+\begin{definition}[Ground-state energy estimation]
+    Suppose that we are given a Hamiltonian \(H\) on \(n\) qubits,
+    the spectrum of which is contained in \([\eta, \pi-\eta]\) for
+    some \(\eta>0\). Also suppose that we have an initial guess
+    \(\lvert\phi_0\rangle\) of the ground state \(\lvert\psi_0\rangle\)
+    satisfying
+    \[
+        \bigl|\langle\phi_0 \mid \psi_0\rangle\bigr| \ge \gamma.
+    \]
+    The goal is to estimate the ground-state energy \(\lambda_0\) to within additive
+    error \(\epsilon\).
+\end{definition}
+
+\begin{definition}[Ground-state preparation]
+    Under the same assumptions as in Definition~2 and with the
+    additional assumption that there is a spectral gap of at least
+    \(\Delta\) separating the ground-state energy \(\lambda_0\) from
+    the rest of the spectrum, the goal is to prepare a quantum state
+    \(\lvert\tilde{\psi}_0\rangle\) such that
+    \[
+        \bigl|\langle\psi_0 \mid \tilde{\psi}_0\rangle\bigr|
+        \ge 1-\epsilon.
+    \]
+\end{definition}
+
+GEE and GSP are closely related, GSP implies GEE. Because if you can efficiently prepare the exact ground state, then it is much easier to estimate the GE, because the cost scaling would then only depend on the precision of the GE estimation. However, GEE does not imply GSP. Because if you can estimate the GE, then GSP can still be difficult depending on the ground state overlap and the spectral gap.
+
+Here we cover four types of methods: QPE, QSP, $ \langle e^{iHt} \rangle $, and Krylov. The QPE and QSP methods can do both GEE and GSP, the latter two can only do GEE. In the following sections, we will go thought the methods, starting from basic algorithm, and then discuss its variants.
+
+\section{QPE}
+The input state can be expanded as a superposition of eigenstates,
+For each eigenstate with eigenvalue $\lambda_j$, QPE prepares
+a signal state
+$
+    \frac{1}{\sqrt{T}}
+    \sum_{t=0}^{T-1} e^{2\pi i \lambda_j t} \lvert t \rangle
+$
+using controlled-$U^t$, where $U=e^{2\pi i H}$, and phase
+kickback. An inverse QFT is then applied to obtain an
+estimate of the eigenvalue $\lambda_j$.
+
+The probability of sampling the ground-state component is
+$\gamma^2$, where
+$\gamma = |\langle \psi_0 \vert \phi_0 \rangle|$.
+Amplitude amplification can increase it to $\mathcal{O}(\gamma^{-1})$.
+Conditioned on the ground-state component, the energy
+estimate is $\widetilde{\lambda}_0 = k/T$. So to reach to
+precision $\epsilon$, we need $T = \mathcal{O}(1/\epsilon)$,
+and the total query complexity is $\mathcal{O}(T) = \mathcal{O}(\gamma^{-1}\epsilon^{-1})$.
+
+The probability of measuring $X=k$ is given by the normalized Fej\'er kernel, with tail
+decrease with $1/x^2$. But this is not a issue because we can always exponentially boost the success probability by repeating and taking majority vote.
+
+LCU interpretation of QPE: TODO
+
+\section{QSP}
+
+
+\end{document}
